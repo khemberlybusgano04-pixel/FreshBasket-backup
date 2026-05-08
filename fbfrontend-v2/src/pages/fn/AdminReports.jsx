@@ -60,7 +60,7 @@ export default function AdminReports() {
       {/* Summary KPIs */}
       <div className="row g-3 mb-4">
         {[
-          ['Total Revenue',    `₱${analytics.totalRevenue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 'bi-currency-dollar',  'var(--zest)',                'Excluding cancelled orders'],
+          ['Total Revenue',    `₱${analytics.totalRevenue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 'bi bi-currency-peso',  'var(--zest)',                'Excluding cancelled orders'],
           ['Orders',           orders.length,                                                                                                  'bi-bag-check',        'var(--status-success-text)', `${orders.filter(o => o.status === 'delivered').length} delivered`],
           ['Avg. Order Value', `₱${analytics.avgOrderValue}`,                                                                                  'bi-receipt',          'var(--status-info-text)',    'Per transaction'],
           ['Active Products',  products.length,                                                                                                 'bi-box-seam',         'var(--status-purple-text)', `${products.filter(p => p.featured).length} featured`],
