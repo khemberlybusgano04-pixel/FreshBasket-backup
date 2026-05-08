@@ -46,8 +46,6 @@ export async function createOrder(req, res, next) {
     }
 
     const ids = products.map(p => p.productId);
-    const dbProducts = await Product.find({ _id: { $in: ids } }).select('_id price');
-
     const uniqueIds = [...new Set(ids.map(String))];
     const dbProducts = await Product.find({ _id: { $in: uniqueIds } }).select('_id price');
 
