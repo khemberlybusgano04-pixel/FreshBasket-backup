@@ -1,3 +1,4 @@
+// Five-star display; set interactive + onRate to let users pick a rating (e.g. reviews).
 import React from 'react';
 
 export default function StarRating({ rating = 0, size = 'md', interactive = false, onRate }) {

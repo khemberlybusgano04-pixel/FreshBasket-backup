@@ -1,3 +1,4 @@
+// Sign-in form; sends email/password to the API and redirects customer vs admin.
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';

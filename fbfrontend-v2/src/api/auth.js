@@ -1,3 +1,4 @@
+// Thin API wrappers for user auth and profile (paths match backend /users/*).
 import axios from './axios';
 
 /**

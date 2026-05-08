@@ -1,3 +1,4 @@
+// Dev helper: prints registered Express routes (expects an exported app without listen()).
 const listEndpoints = require('express-list-endpoints');
 
 // import your app (IMPORTANT: export app without calling listen)

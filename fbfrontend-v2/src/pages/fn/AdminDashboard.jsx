@@ -1,3 +1,4 @@
+// Admin home: KPI cards and simple charts from orders/products.
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';

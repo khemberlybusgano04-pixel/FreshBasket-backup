@@ -1,6 +1,4 @@
-/**
- * Centralized logging utility
- */
+/** Small console logger with timestamps (swap for Winston/Pino in production if needed). */
 const logger = {
   info: (message, data = {}) => {
     console.log(`[INFO] ${new Date().toISOString()} - ${message}`, data);

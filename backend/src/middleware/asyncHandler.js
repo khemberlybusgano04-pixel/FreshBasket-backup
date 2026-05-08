@@ -1,6 +1,6 @@
 /**
- * Async handler middleware to catch errors in async route handlers
- * Usage: router.get('/route', asyncHandler(async (req, res) => { ... }))
+ * Wraps an async route so rejected promises call next(err) (central error middleware).
+ * Usage: router.get('/path', asyncHandler(async (req, res) => { ... }))
  */
 export const asyncHandler = (fn) => (req, res, next) => {
   Promise.resolve(fn(req, res, next)).catch(next);

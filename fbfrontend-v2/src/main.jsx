@@ -1,3 +1,4 @@
+// App entry: mounts React, loads Bootstrap CSS/icons/JS and global styles.
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from '@/App.jsx';

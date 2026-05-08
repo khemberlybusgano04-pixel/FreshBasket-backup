@@ -1,3 +1,4 @@
+// One product tile on the grid: image, price, link to detail, quick "Add" to cart.
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
@@ -62,6 +63,7 @@ export default function ProductCard({ product }) {
               <button
                 className="btn btn-sm fw-medium text-white"
                 style={{ backgroundColor: 'var(--zest)', borderColor: 'var(--zest)', borderRadius: 8 }}
+                // stopPropagation: card is a Link; we only add to cart without navigating away.
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); addToCart(product); }}
               >
                 <i className="bi bi-plus-lg me-1" />Add

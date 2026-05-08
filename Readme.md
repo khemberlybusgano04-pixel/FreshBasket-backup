@@ -8,11 +8,20 @@
   - Frontend now loads **products** from the backend (`GET /products`).
   - Frontend now creates and loads **orders** from the backend (`POST /orders`, `GET /orders`), and admin status updates call (`PATCH /orders/:id`).
 - **Fixed `Checkout.jsx`**: removed promo + delivery zone dependencies and cleaned up confirmation rendering.
+- **Checkout & cart fixes (May 2026)**:
+  - **Checkout**: Delivery date min/max uses **local calendar dates** (not `toISOString()`), so the first step’s date field stays valid in all timezones. **Place order** errors from the API are shown on the review step instead of failing silently. **Card** payment requires filled card fields before “Review order”. **Empty cart** redirects to a short message with a link to the shop. Address is **trimmed** before sending.
+  - **Cart / API**: `placeOrder` sends **integer** quantities and **string** `userId` / `productId` values so the backend validation (`Number.isInteger`, Mongo ObjectIds) succeeds.
+  - **Cart merging**: `addToCart`, `updateCartQty`, and `removeFromCart` match product ids with `String(...)` so the same item from the API is never duplicated in the cart.
+  - **Product detail**: Shows **“In your cart: N”** from shared cart state when you add items from the shop grid, so the detail page stays in sync. **StarRating** props were aligned with `StarRating.jsx` (`rating`, `interactive`, `onRate`). Review names work when the logged-in user only has `full_name` (e.g. after signup).
 
 ## Project structure
 
 - **Frontend**: `fbfrontend-v2/` (Vite/React)
 - **Backend**: `backend/` (Express + Mongoose)
+
+### Code comments
+
+- Main source files include a **short line at the top** explaining what that file is for (simple “what/why” only, not line-by-line noise).
 
 ## Environment variables
 

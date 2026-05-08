@@ -1,3 +1,4 @@
+// Light/dark theme toggle; persisted in localStorage and applied to <html>.
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 const ThemeContext = createContext(null);

@@ -1,3 +1,4 @@
+// Static sample data for the home page hero sections and fallbacks (API still loads live products).
 // LOGO
 export const LOGO_URL = '/public/freshbasket.png';
 

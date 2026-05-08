@@ -1,7 +1,5 @@
-
+// CRUD UI for catalog items (create/edit/delete via API).
 import React, { useState } from 'react';
-
-// import { Link } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
 
 const EMPTY = { name: '', category: 'fruits', price: '', unit: 'per kg', stock: '', image: '', badge: '', description: '', tags: '', featured: false };

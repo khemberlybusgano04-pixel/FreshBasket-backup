@@ -1,3 +1,4 @@
+// Users: login/signup, listing, CRUD for admins (password hashed in the User model).
 import express from 'express';
 import User from '../models/user.model.js';
 import bcrypt from 'bcrypt';

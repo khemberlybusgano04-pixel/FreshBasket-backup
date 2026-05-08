@@ -1,3 +1,4 @@
+// Admin left nav: links to dashboard, orders, products, etc.
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LOGO_URL } from '../../context/AuthContext';

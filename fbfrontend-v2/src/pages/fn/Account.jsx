@@ -1,4 +1,4 @@
-
+// Customer account: profile edit, order history, favourite products (tabbed by URL).
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';

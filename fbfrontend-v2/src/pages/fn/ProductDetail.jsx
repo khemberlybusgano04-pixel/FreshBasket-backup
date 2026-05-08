@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+// Single product: gallery, add to cart, reviews, related items.
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
 import ProductCard from '../../components/fn/ProductCard';
@@ -6,12 +7,19 @@ import StarRating from '../../components/fn/StarRating';
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const { products, addToCart, addReview, getProductReviews, currentUser, toggleFavourite, favourites } = useApp();
+  const { products, addToCart, addReview, getProductReviews, currentUser, toggleFavourite, favourites, cart } = useApp();
   const navigate = useNavigate();
-  const product = products.find(p => String(p.id) === String(id));  const [qty, setQty] = useState(1);
+  const product = products.find(p => String(p.id) === String(id));
+  const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [review, setReview] = useState({ rating: 5, comment: '' });
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
+
+  // New product page: reset how many units this page will add (cart total is shown separately below).
+  useEffect(() => {
+    setQty(1);
+    setAdded(false);
+  }, [id]);
 
   if (!product) return (
     <div className="container py-5 text-center">
@@ -23,6 +31,9 @@ export default function ProductDetail() {
   const reviews = getProductReviews(product.id);
   const related = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
   const isFav = favourites.includes(product.id);
+  // Same line as shop/cart: updates when you add from the shop grid or here.
+  const inCartLine = cart.find(i => String(i.id) === String(product.id));
+  const inCartQty = inCartLine?.qty ?? 0;
 
   const handleAdd = () => {
     addToCart(product, qty);
@@ -30,10 +41,13 @@ export default function ProductDetail() {
     setTimeout(() => setAdded(false), 2000);
   };
 
-    const handleReviewSubmit = (e) => {
+  const handleReviewSubmit = (e) => {
     e.preventDefault();
     if (!currentUser) return navigate('/signin');
-    addReview({ productId: product.id, userId: currentUser.id, userName: currentUser.name.split(' ')[0] + ' ' + currentUser.name.split(' ')[1]?.[0] + '.', ...review });
+    const displayName = currentUser.name || currentUser.full_name || 'Customer';
+    const parts = displayName.trim().split(/\s+/);
+    const shortName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : displayName;
+    addReview({ productId: product.id, userId: currentUser.id, userName: shortName, ...review });
     setReviewSubmitted(true);
     setReview({ rating: 5, comment: '' });
   };
@@ -73,8 +87,7 @@ export default function ProductDetail() {
             <span className="badge mb-2" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--sage)', textTransform: 'capitalize' }}>{product.category}</span>
             <h1 style={{ fontFamily: "'Playfair Display', serif", color: 'var(--moss)', fontSize: '2.2rem', marginBottom: 8 }}>{product.name}</h1>
             <div className="d-flex align-items-center gap-2 mb-3">
-              <StarRating 
-              value={product.rating} readOnly />
+              <StarRating rating={product.rating} />
               <span className="small" style={{ color: 'var(--sage)' }}>{product.rating} ({product.reviews} reviews)</span>
             </div>
             <div className="d-flex align-items-baseline gap-2 mb-4">
@@ -92,7 +105,13 @@ export default function ProductDetail() {
             </div>
 
             {currentUser?.role !== 'admin' && (
-              <div className="d-flex align-items-center gap-3 mb-4">
+              <div className="mb-4">
+                {inCartQty > 0 && (
+                  <p className="small mb-2" style={{ color: 'var(--sage)' }}>
+                    In your cart: <strong style={{ color: 'var(--moss)' }}>{inCartQty}</strong>
+                  </p>
+                )}
+                <div className="d-flex align-items-center gap-3">
                 <div className="d-flex align-items-center border rounded-2 overflow-hidden" style={{ borderColor: 'var(--bs-border-color)' }}>
                   <button className="btn btn-sm px-3 py-2" onClick={() => setQty(q => Math.max(1,q-1))} style={{ backgroundColor: 'var(--surface-muted)', border: 'none', color: 'var(--moss)' }}>
                     <i className="bi bi-dash"></i>
@@ -106,6 +125,7 @@ export default function ProductDetail() {
                   style={{ backgroundColor: added ? 'var(--status-success-text)' : 'var(--zest)', color: 'var(--surface-card)', border: 'none', borderRadius: 0, letterSpacing: '0.5px', transition: 'all 0.3s' }}>
                   {added ? <><i className="bi bi-check2 me-2"></i>Added to Cart!</> : <><i className="bi bi-bag-plus me-2"></i>Add to Cart</>}
                 </button>
+                </div>
               </div>
             )}
             {!currentUser && (
@@ -136,8 +156,7 @@ export default function ProductDetail() {
                   <div className="d-flex justify-content-between mb-2">
                     <div>
                       <span className="fw-semibold small me-2" style={{ color: 'var(--moss)' }}>{r.userName}</span>
-                      <StarRating 
-                      value={r.rating} readOnly size="0.75rem" />
+                      <StarRating rating={r.rating} size="sm" />
                     </div>
                     <small style={{ color: 'var(--sage)' }}>{r.date}</small>
                   </div>
@@ -160,8 +179,14 @@ export default function ProductDetail() {
                     <form onSubmit={handleReviewSubmit}>
                       <div className="mb-3">
                         <label className="form-label small" style={{ color: 'var(--moss)' }}>Your Rating</label>
-                        <div><StarRating 
-                        value={review.rating} onChange={(v) => setReview(p => ({...p, rating: v}))} size="1.5rem" /></div>
+                        <div>
+                          <StarRating
+                            rating={review.rating}
+                            interactive
+                            onRate={(v) => setReview((p) => ({ ...p, rating: v }))}
+                            size="lg"
+                          />
+                        </div>
                       </div>
                       <div className="mb-3">
                         <label className="form-label small" style={{ color: 'var(--moss)' }}>Your Review</label>

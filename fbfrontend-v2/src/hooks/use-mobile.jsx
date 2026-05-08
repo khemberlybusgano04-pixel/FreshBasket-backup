@@ -1,3 +1,4 @@
+// Returns true when the viewport is narrow (e.g. layout tweaks under 768px).
 import * as React from 'react';
 
 const MOBILE_BREAKPOINT = 768;

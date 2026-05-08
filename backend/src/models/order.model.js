@@ -1,3 +1,4 @@
+// One order: user ref, line items (productId + quantity), totals and delivery meta.
 import mongoose from 'mongoose';
 
 const orderProductSchema = new mongoose.Schema(

@@ -1,3 +1,4 @@
+// Quick stock level edits per product.
 import React, { useState } from 'react';
 import { useApp } from '../../lib/AppContext';
 

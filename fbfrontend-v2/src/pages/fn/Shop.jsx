@@ -1,3 +1,4 @@
+// Product grid with filters (category, search, tags, price) and sort options.
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../lib/AppContext';
 import ProductCard from '../../components/fn/ProductCard';

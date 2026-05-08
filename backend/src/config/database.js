@@ -1,3 +1,4 @@
+// Opens one MongoDB connection using MONGODB_URI (or local default) and logs lifecycle events.
 import mongoose from 'mongoose';
 
 const defaultUri = 'mongodb://127.0.0.1:27017/db_freshbasket';

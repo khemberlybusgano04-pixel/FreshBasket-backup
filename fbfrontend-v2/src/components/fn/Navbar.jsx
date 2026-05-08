@@ -1,3 +1,4 @@
+// Site header: links, cart badge, theme toggle, account menu, mobile collapse.
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
@@ -23,8 +24,6 @@ export default function Navbar() {
 
   const handleLogout = () => { logout(); navigate('/'); setMenuOpen(false); setDropdownOpen(false); };
   const isActive = (path) => location.pathname === path ? 'active' : '';
-
-  console.log('Navbar render', { currentUser, cartCount, favourites });
 
   return (
     <nav className="navbar navbar-expand-lg sticky-top shadow-sm navbar-custom">

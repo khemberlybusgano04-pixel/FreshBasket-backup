@@ -1,3 +1,4 @@
+// Customer/admin accounts: hashed password on save, role enum.
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 

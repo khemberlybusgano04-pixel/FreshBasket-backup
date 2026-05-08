@@ -1,3 +1,4 @@
+// Sales summaries and charts (revenue, categories, etc.) from order data.
 import React, { useMemo } from 'react';
 import { useApp } from '../../lib/AppContext';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';

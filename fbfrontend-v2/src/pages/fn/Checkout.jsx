@@ -1,7 +1,17 @@
-import React, { useEffect, useMemo, useReducer } from 'react';
+// Multi-step checkout: delivery, payment, review, then POST order to the backend.
+import React, { useEffect, useMemo, useReducer, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
 
+// Use local calendar dates for <input type="date"> so min/max/value match the user's timezone (UTC ISO strings can block the first step).
+function toLocalYMD(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+// Form + wizard step + completion flag for the checkout page (keeps logic out of the big JSX block).
 function checkoutReducer(state, action) {
   switch (action.type) {
     case 'SET_FIELD':
@@ -23,6 +33,8 @@ function checkoutReducer(state, action) {
 
 export default function Checkout() {
   const { cart, cartTotal, currentUser, placeOrder } = useApp();
+  // Show API/network errors when "Place order" fails (previously only stopped the spinner).
+  const [orderError, setOrderError] = useState(null);
 
   const { minDate, maxDate } = useMemo(() => {
     const base = new Date();
@@ -30,10 +42,7 @@ export default function Checkout() {
     min.setDate(min.getDate() + 1);
     const max = new Date(base);
     max.setDate(max.getDate() + 14);
-    return {
-      minDate: min.toISOString().split('T')[0],
-      maxDate: max.toISOString().split('T')[0],
-    };
+    return { minDate: toLocalYMD(min), maxDate: toLocalYMD(max) };
   }, []);
 
   const [state, dispatch] = useReducer(checkoutReducer, null, () => ({
@@ -58,24 +67,49 @@ export default function Checkout() {
     dispatch({ type: 'SET_ADDRESS_IF_EMPTY', address: currentUser?.address });
   }, [currentUser?.address]);
 
+  // Keep delivery date inside allowed range if min/max or the picked date change.
+  useEffect(() => {
+    const d = form.deliveryDate;
+    if (!d || d < minDate) dispatch({ type: 'SET_FIELD', key: 'deliveryDate', value: minDate });
+    else if (d > maxDate) dispatch({ type: 'SET_FIELD', key: 'deliveryDate', value: maxDate });
+  }, [minDate, maxDate, form.deliveryDate]);
+
   const deliveryFee = cartTotal > 50 ? 0 : 4.99;
   const total = cartTotal + deliveryFee;
 
+  // Card step: require non-empty fields so users don't reach "Place order" with invalid payment details.
+  const cardStepOk =
+    form.paymentMethod !== 'card' ||
+    [form.cardNumber, form.cardName, form.cardExpiry, form.cardCvv].every((s) => String(s).trim().length > 0);
+
   const handlePlaceOrder = async () => {
+    setOrderError(null);
     dispatch({ type: 'SET_LOADING', loading: true });
     try {
       const order = await placeOrder({
         total,
         deliveryDate: form.deliveryDate,
-        address: form.address,
+        address: form.address.trim(),
         paymentMethod: form.paymentMethod,
         deliveryFee,
       });
       dispatch({ type: 'SET_COMPLETED_ORDER', order });
+    } catch (err) {
+      setOrderError(err.displayMessage || err.message || 'Could not place order. Please try again.');
     } finally {
       dispatch({ type: 'SET_LOADING', loading: false });
     }
   };
+
+  if (!completedOrder && cart.length === 0) {
+    return (
+      <div className="container py-5 text-center" style={{ minHeight: '70vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <h4 style={{ color: 'var(--moss)', fontFamily: "'Playfair Display', serif" }}>Your cart is empty</h4>
+        <p className="small mb-4" style={{ color: 'var(--sage)' }}>Add items before checking out.</p>
+        <Link to="/shop" className="btn fw-semibold px-4" style={{ backgroundColor: 'var(--zest)', color: 'var(--surface-card)', border: 'none', borderRadius: 0 }}>Go to Shop</Link>
+      </div>
+    );
+  }
 
   if (completedOrder) return (
     <div className="container py-5 text-center" style={{ minHeight: '80vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
@@ -146,7 +180,7 @@ export default function Checkout() {
                     <input type="date" className="form-control" min={minDate} max={maxDate} value={form.deliveryDate} onChange={set('deliveryDate')} style={{ borderColor: 'var(--bs-border-color)', boxShadow: 'none', backgroundColor: 'var(--surface-muted)' }} />
                   </div>
                 </div>
-                <button onClick={() => dispatch({ type: 'SET_STEP', step: 2 })} className="btn fw-bold py-2 px-5" disabled={!form.address || !form.deliveryDate}
+                <button onClick={() => dispatch({ type: 'SET_STEP', step: 2 })} className="btn fw-bold py-2 px-5" disabled={!form.address.trim() || !form.deliveryDate}
                   style={{ backgroundColor: 'var(--zest)', color: 'var(--surface-card)', border: 'none', borderRadius: 0, letterSpacing: '0.5px' }}>
                   Continue to Payment <i className="bi bi-arrow-right ms-2"></i>
                 </button>
@@ -194,7 +228,7 @@ export default function Checkout() {
                   <button onClick={() => dispatch({ type: 'SET_STEP', step: 1 })} className="btn px-4 py-2" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--moss)', border: 'none', borderRadius: 0 }}>
                     <i className="bi bi-arrow-left me-2"></i>Back
                   </button>
-                  <button onClick={() => dispatch({ type: 'SET_STEP', step: 3 })} className="btn fw-bold py-2 px-4 flex-fill"
+                  <button onClick={() => dispatch({ type: 'SET_STEP', step: 3 })} className="btn fw-bold py-2 px-4 flex-fill" disabled={!cardStepOk}
                     style={{ backgroundColor: 'var(--zest)', color: 'var(--surface-card)', border: 'none', borderRadius: 0 }}>
                     Review Order <i className="bi bi-arrow-right ms-2"></i>
                   </button>
@@ -234,6 +268,9 @@ export default function Checkout() {
                   </div>
                 ))}
 
+                {orderError && (
+                  <div className="alert alert-danger small mb-3 py-2" role="alert">{orderError}</div>
+                )}
                 <div className="d-flex gap-2 mt-4">
                   <button onClick={() => dispatch({ type: 'SET_STEP', step: 2 })} className="btn px-4 py-2" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--moss)', border: 'none', borderRadius: 0 }}>
                     <i className="bi bi-arrow-left me-2"></i>Back

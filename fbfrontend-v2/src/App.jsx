@@ -1,3 +1,4 @@
+// Top-level routes: public shop shell, auth pages, and nested admin area.
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClientInstance } from '@/lib/queryClient';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';

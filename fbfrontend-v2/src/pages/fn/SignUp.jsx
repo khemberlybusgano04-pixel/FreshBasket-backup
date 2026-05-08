@@ -1,10 +1,10 @@
+// Registration form with validation; creates a customer account via the API.
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
 import { LOGO_URL } from '../../context/AuthContext';
 
-/* ✅ Move OUTSIDE the component */
-/*Added two HTML attributes maxlength and InputMode as a prop*/
+// Reusable field row: label, icon prefix, optional maxLength/inputMode for mobile keyboards.
 const InputField = ({
   label,
   icon,
@@ -35,7 +35,6 @@ const InputField = ({
       >
         <i className={`bi bi-${icon}`} style={{ color: 'var(--sage)' }} />
       </span>
-      {/*Added inputMode and Maxlength as a set property*/}
       <input
         type={type}
         inputMode={inputMode}

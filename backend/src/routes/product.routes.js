@@ -1,3 +1,4 @@
+// Product CRUD routes backed by Mongoose (used by shop + admin).
 import express from 'express';
 import Product from '../models/product.model.js';
 

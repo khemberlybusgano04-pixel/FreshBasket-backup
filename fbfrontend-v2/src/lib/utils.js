@@ -1,3 +1,4 @@
+// Small helpers: merge class names (used like cn(...) in JSX className).
 import { clsx } from 'clsx';
 
 export function cx(...inputs) {

@@ -1,7 +1,9 @@
+// Shopping cart: line items, quantity updates, subtotal, link to checkout.
 import React, { useReducer } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
 
+// Tracks short-lived UI ids while qty/remove actions run (optional polish for loading states).
 function cartReducer(state, action) {
   switch (action.type) {
     case 'UPDATE_QTY':

@@ -1,3 +1,4 @@
+// Site footer: branding, shop links, and social placeholders.
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { LOGO_URL } from '../../context/AuthContext';

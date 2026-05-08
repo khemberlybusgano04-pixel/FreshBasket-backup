@@ -1,3 +1,4 @@
+// GET /health — simple JSON OK for uptime checks.
 import express from 'express';
 
 const router = express.Router();

@@ -1,3 +1,4 @@
+// Store catalog fields matching the shop UI (price, stock, tags, etc.).
 import mongoose from 'mongoose';
 
 const productSchema = new mongoose.Schema({

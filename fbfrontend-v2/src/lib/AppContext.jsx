@@ -1,3 +1,4 @@
+// Global shop state: cart, products/orders from API, favourites, reviews, admin product CRUD.
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../api/axios';
@@ -98,19 +99,22 @@ export function AppProvider({ children }) {
 
   // ── Cart ──────────────────────────────────────────────────────────────────
   // Adds product to cart or updates the quantity if it already exists. Default qty is 1.
+  // Compare ids as strings so API _id / id always match the same line item.
   const addToCart = (product, qty = 1) => {
+    const add = Math.max(1, Math.floor(Number(qty)) || 1);
     setCart(prev => {
-      const exists = prev.find(i => i.id === product.id);
-      if (exists) return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + qty } : i);
-      return [...prev, { ...product, qty }];
+      const exists = prev.find(i => String(i.id) === String(product.id));
+      if (exists) return prev.map(i => String(i.id) === String(product.id) ? { ...i, qty: i.qty + add } : i);
+      return [...prev, { ...product, qty: add }];
     });
   };
   // Updates cart item
   const updateCartQty = (id, qty) => {
     if (qty <= 0) return removeFromCart(id);
-    setCart(prev => prev.map(i => i.id === id ? { ...i, qty } : i));
+    const q = Math.max(1, Math.floor(Number(qty)) || 1);
+    setCart(prev => prev.map(i => String(i.id) === String(id) ? { ...i, qty: q } : i));
   };
-  const removeFromCart = (id) => setCart(prev => prev.filter(i => i.id !== id));
+  const removeFromCart = (id) => setCart(prev => prev.filter(i => String(i.id) !== String(id)));
   const clearCart = () => setCart([]);
   const cartTotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
   const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
@@ -126,10 +130,13 @@ export function AppProvider({ children }) {
   // ── Orders ────────────────────────────────────────────────────────────────
   const placeOrder = async (orderData) => {
     if (!currentUser?.id) throw new Error('User not authenticated');
-    
+    // Backend requires integer quantities and valid Mongo ObjectId strings.
     const payload = {
-      userId: currentUser.id,
-      products: cart.map((i) => ({ productId: i.id, quantity: i.qty })),
+      userId: String(currentUser.id),
+      products: cart.map((i) => ({
+        productId: String(i.id),
+        quantity: Math.max(1, Math.floor(Number(i.qty)) || 1),
+      })),
       deliveryDate: orderData.deliveryDate,
       address: orderData.address,
       paymentMethod: orderData.paymentMethod,

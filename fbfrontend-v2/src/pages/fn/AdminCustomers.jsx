@@ -1,4 +1,4 @@
-
+// Browse customers from the API and open a detail side panel with their orders.
 import React, { useState } from 'react';
 import { useApp } from '../../lib/AppContext';
 

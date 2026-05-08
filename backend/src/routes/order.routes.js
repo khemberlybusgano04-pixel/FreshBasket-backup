@@ -1,3 +1,4 @@
+// Orders: create, list all, list by user id, PATCH status (see controller for validation).
 import express from 'express';
 import { createOrder, getAllOrders, getOrdersByUser, updateOrderStatus } from '../controllers/order.controller.js';
 

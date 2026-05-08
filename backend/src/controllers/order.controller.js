@@ -1,3 +1,4 @@
+// Validates and creates orders; lists orders; updates status (admin flow).
 import mongoose from 'mongoose';
 import Order from '../models/order.model.js';
 import Product from '../models/product.model.js';

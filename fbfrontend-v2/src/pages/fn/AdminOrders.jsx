@@ -1,4 +1,4 @@
-
+// List all orders, filter/search, change status (calls API PATCH).
 import React, { useState } from 'react';
 import { useApp } from '../../lib/AppContext';
 import { ORDER_STATUSES } from '../../lib/mockData';

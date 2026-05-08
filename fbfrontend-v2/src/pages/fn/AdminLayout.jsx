@@ -1,3 +1,4 @@
+// Wraps all /admin/* pages: sidebar + top bar; blocks non-admin users.
 import React, { useState } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';

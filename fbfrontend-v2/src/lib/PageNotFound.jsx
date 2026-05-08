@@ -1,3 +1,4 @@
+// Fallback page when no route matches; shows the bad path and a home button.
 import { useLocation } from 'react-router-dom';
 
 export default function PageNotFound() {
