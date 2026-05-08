@@ -66,7 +66,7 @@ export default function Cart() {
             </div>
           </div>
 
-          {/* Order Summary */}
+          {/* This is Order Summary where all orders are summarize*/}
           <div className="col-12 col-lg-4">
             <div className="p-4 rounded-3 sticky-top" style={{ backgroundColor: 'var(--surface-card)', border: '1px solid #e8e4de', top: '80px', zIndex: 1 }}>
               <h5 className="fw-bold mb-4" style={{ color: 'var(--moss)', fontFamily: "'Playfair Display', serif" }}>Order Summary</h5>

@@ -158,7 +158,6 @@ h1, h2, h3, h4, h5 {
 
 /* Modals */
 .modal-backdrop { display: none; }
-.modal.d-block  { backdrop-filter: blur(4px); }
 .modal-content {
   background-color: var(--surface-card) !important;
   color: var(--bs-body-color) !important;
