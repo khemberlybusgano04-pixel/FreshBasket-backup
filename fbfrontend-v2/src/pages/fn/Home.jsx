@@ -70,7 +70,7 @@ export default function Home() {
           <div className="row g-3 text-center">
             {[
               ['bi-award-fill', 'var(--zest)', 'Certified Organic', 'All products certified'],
-              ['bi-truck', 'var(--status-success-text)', 'Free Delivery', 'On orders over ₱50'],
+              ['bi-truck', 'var(--status-success-text)', 'Free Delivery', 'On orders over ₱500'],
               ['bi-shield-check-fill', 'var(--zest)', 'Quality Guaranteed', '100% fresh or refund'],
               ['bi-clock', 'var(--status-success-text)', 'Same Day Delivery', 'Order before 2pm'],
             ].map(([icon, color, title, sub]) => (
