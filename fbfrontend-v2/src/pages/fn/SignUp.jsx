@@ -154,7 +154,7 @@ export default function SignUp() {
         />
 
         <div className="position-relative text-center z-1">
-          <Link to="/signin">
+          <Link to="../">
             <img
               src={LOGO_URL}
               alt="Fresh & Natural"
