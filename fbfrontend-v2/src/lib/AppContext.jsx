@@ -157,15 +157,32 @@ export function AppProvider({ children }) {
     clearCart();
     return newOrder;
   };
-
-  const updateOrderStatus = async (orderId, status) => {
+    //lets you see the orders status in up to date
+    const updateOrderStatus = async (orderId, status) => {
     try {
       await axiosInstance.patch(`/orders/${orderId}`, { status });
-      setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+
+      // Decrement stock when order is delivered
+      if (status === 'delivered') {
+        const order = orders.find(o => o.id === orderId);
+        if (order) {
+          await Promise.all(
+            order.items.map(async (item) => {
+              const product = products.find(p => p.id === item.productId);
+              if (!product) return;
+              const newStock = Math.max(0, product.stock - item.qty);
+              await updateProduct(item.productId, { stock: newStock });
+            })
+          );
+        }
+      }
+
+      setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status } : o));
     } catch (error) {
       console.error('Failed to update order status:', error);
     }
   };
+
   const getUserOrders = (userId) => orders.filter(o => o.userId === userId);
 
   // ── Products ──────────────────────────────────────────────────────────────
