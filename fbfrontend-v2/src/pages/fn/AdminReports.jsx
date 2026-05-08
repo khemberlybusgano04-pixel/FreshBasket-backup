@@ -1,23 +1,57 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useApp } from '../../lib/AppContext';
-import { ANALYTICS } from '../../lib/mockData';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, Legend } from 'recharts';
 
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
 export default function AdminReports() {
-    const { orders, products } = useApp();
+  const { orders, products } = useApp();
+
+  const analytics = useMemo(() => {
+    const nonCancelled = orders.filter(o => o.status !== 'cancelled');
+
+    const totalRevenue = nonCancelled.reduce((sum, o) => sum + (o.total ?? 0), 0);
+    const avgOrderValue = nonCancelled.length > 0
+      ? (totalRevenue / nonCancelled.length).toFixed(2)
+      : '0.00';
+
+    // Revenue by month (current year)
+    const currentYear = new Date().getFullYear();
+    const revenueByMonth = MONTHS.map((month, i) => {
+      const revenue = nonCancelled
+        .filter(o => {
+          const d = new Date(o.date);
+          return d.getFullYear() === currentYear && d.getMonth() === i;
+        })
+        .reduce((sum, o) => sum + (o.total ?? 0), 0);
+      return { month, revenue };
+    });
+
+    // Top products by qty sold
+    const productSales = {};
+    nonCancelled.forEach(o => {
+      (o.items || []).forEach(item => {
+        if (!item.name) return;
+        productSales[item.name] = (productSales[item.name] || 0) + item.qty;
+      });
+    });
+    const topProducts = Object.entries(productSales)
+      .map(([name, sales]) => ({ name, sales }))
+      .sort((a, b) => b.sales - a.sales)
+      .slice(0, 5);
+
+    return { totalRevenue, avgOrderValue, revenueByMonth, topProducts };
+  }, [orders]);
 
   const statusData = [
-        { name: 'Confirmed', value: orders.filter(o=>o.status==='confirmed').length, color: 'var(--zest)' },
-        { name: 'Packing', value: orders.filter(o=>o.status==='packing').length, color: 'var(--status-info-text)' },
-        { name: 'Delivering', value: orders.filter(o=>o.status==='delivering').length, color: 'var(--status-success-text)' },
-        { name: 'Delivered', value: orders.filter(o=>o.status==='delivered').length, color: 'var(--status-purple-text)' },
-        { name: 'Cancelled', value: orders.filter(o=>o.status==='cancelled').length, color: 'var(--status-danger-text)' },
+    { name: 'Confirmed',  value: orders.filter(o => o.status === 'confirmed').length,  color: 'var(--zest)' },
+    { name: 'Packing',    value: orders.filter(o => o.status === 'packing').length,    color: 'var(--status-info-text)' },
+    { name: 'Delivering', value: orders.filter(o => o.status === 'delivering').length, color: 'var(--status-success-text)' },
+    { name: 'Delivered',  value: orders.filter(o => o.status === 'delivered').length,  color: 'var(--status-purple-text)' },
+    { name: 'Cancelled',  value: orders.filter(o => o.status === 'cancelled').length,  color: 'var(--status-danger-text)' },
   ].filter(d => d.value > 0);
 
-    const categoryData = [
-        { name: 'Fruits', products: products.filter(p=>p.category==='fruits').length, value: products.filter(p=>p.category==='fruits').reduce((s,p)=>s+p.stock,0) },
-        { name: 'Vegetables', products: products.filter(p=>p.category==='vegetables').length, value: products.filter(p=>p.category==='vegetables').reduce((s,p)=>s+p.stock,0) },
-  ];
+  const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
 
   return (
     <div>
@@ -26,10 +60,10 @@ export default function AdminReports() {
       {/* Summary KPIs */}
       <div className="row g-3 mb-4">
         {[
-          ['Total Revenue', `₱${ANALYTICS.totalRevenue.toLocaleString()}`, 'bi-currency-dollar', 'var(--zest)', '+12% vs last month'],
-                    ['Orders', ANALYTICS.totalOrders, 'bi-bag-check', 'var(--status-success-text)', `${orders.filter(o=>o.status==='delivered').length} delivered`],
-          ['Avg. Order Value', `₱${ANALYTICS.avgOrderValue}`, 'bi-receipt', 'var(--status-info-text)', 'Per transaction'],
-                    ['Active Products', products.length, 'bi-box-seam', 'var(--status-purple-text)', `${products.filter(p=>p.featured).length} featured`],
+          ['Total Revenue',    `₱${analytics.totalRevenue.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, 'bi-currency-dollar',  'var(--zest)',                'Excluding cancelled orders'],
+          ['Orders',           orders.length,                                                                                                  'bi-bag-check',        'var(--status-success-text)', `${orders.filter(o => o.status === 'delivered').length} delivered`],
+          ['Avg. Order Value', `₱${analytics.avgOrderValue}`,                                                                                  'bi-receipt',          'var(--status-info-text)',    'Per transaction'],
+          ['Active Products',  products.length,                                                                                                 'bi-box-seam',         'var(--status-purple-text)', `${products.filter(p => p.featured).length} featured`],
         ].map(([label, value, icon, color, sub]) => (
           <div key={label} className="col-6 col-xl-3">
             <div className="p-4 rounded-3" style={{ backgroundColor: 'var(--surface-card)', border: '1px solid #e8e4de' }}>
@@ -54,7 +88,7 @@ export default function AdminReports() {
           <div className="p-4 rounded-3" style={{ backgroundColor: 'var(--surface-card)', border: '1px solid #e8e4de' }}>
             <h6 className="fw-bold mb-4" style={{ color: 'var(--moss)' }}>Monthly Revenue Trend</h6>
             <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={ANALYTICS.revenueByMonth}>
+              <LineChart data={analytics.revenueByMonth}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0ede8" />
                 <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'var(--sage)' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: 'var(--sage)' }} axisLine={false} tickLine={false} tickFormatter={v => `₱${(v/1000).toFixed(0)}k`} />
@@ -69,15 +103,19 @@ export default function AdminReports() {
         <div className="col-12 col-xl-4">
           <div className="p-4 rounded-3" style={{ backgroundColor: 'var(--surface-card)', border: '1px solid #e8e4de' }}>
             <h6 className="fw-bold mb-4" style={{ color: 'var(--moss)' }}>Orders by Status</h6>
-            <ResponsiveContainer width="100%" height={200}>
-              <PieChart>
-                <Pie data={statusData} cx="50%" cy="50%" innerRadius={55} outerRadius={85} paddingAngle={3} dataKey="value">
-                  {statusData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
-                </Pie>
-                <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e8e4de', fontSize: 12 }} />
-                <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '0.75rem' }} />
-              </PieChart>
-            </ResponsiveContainer>
+            {statusData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie data={statusData} cx="50%" cy="50%" innerRadius={55} outerRadius={85} paddingAngle={3} dataKey="value">
+                    {statusData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                  </Pie>
+                  <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e8e4de', fontSize: 12 }} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '0.75rem' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="small text-center mt-5" style={{ color: 'var(--sage)' }}>No order data yet.</p>
+            )}
           </div>
         </div>
       </div>
@@ -87,19 +125,23 @@ export default function AdminReports() {
         <div className="col-12 col-xl-6">
           <div className="p-4 rounded-3" style={{ backgroundColor: 'var(--surface-card)', border: '1px solid #e8e4de' }}>
             <h6 className="fw-bold mb-4" style={{ color: 'var(--moss)' }}>Top Selling Products</h6>
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={ANALYTICS.topProducts}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0ede8" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 9, fill: 'var(--sage)' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: 'var(--sage)' }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e8e4de', fontSize: 12 }} />
-                <Bar dataKey="sales" fill="var(--zest)" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            {analytics.topProducts.length > 0 ? (
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={analytics.topProducts}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0ede8" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fontSize: 9, fill: 'var(--sage)' }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: 'var(--sage)' }} axisLine={false} tickLine={false} />
+                  <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e8e4de', fontSize: 12 }} />
+                  <Bar dataKey="sales" fill="var(--zest)" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="small text-center mt-5" style={{ color: 'var(--sage)' }}>No sales data yet.</p>
+            )}
           </div>
         </div>
 
-        {/* Category Stock */}
+        {/* Category Overview */}
         <div className="col-12 col-xl-6">
           <div className="p-4 rounded-3" style={{ backgroundColor: 'var(--surface-card)', border: '1px solid #e8e4de' }}>
             <h6 className="fw-bold mb-4" style={{ color: 'var(--moss)' }}>Category Overview</h6>
@@ -113,10 +155,12 @@ export default function AdminReports() {
                   </tr>
                 </thead>
                 <tbody>
-                  {['fruits', 'vegetables'].map(cat => {
-                                        const catProducts = products.filter(p => p.category === cat);
-                                        const avgPrice = catProducts.reduce((s,p) => s+p.price, 0) / catProducts.length;
-                                        const totalStock = catProducts.reduce((s,p) => s+p.stock, 0);
+                  {categories.map(cat => {
+                    const catProducts = products.filter(p => p.category === cat);
+                    const totalStock = catProducts.reduce((s, p) => s + (p.stock ?? 0), 0);
+                    const avgPrice = catProducts.length > 0
+                      ? (catProducts.reduce((s, p) => s + (p.price ?? 0), 0) / catProducts.length).toFixed(2)
+                      : '0.00';
                     return (
                       <tr key={cat} style={{ borderBottom: '1px solid #f8f5f0' }}>
                         <td className="py-3 text-capitalize fw-semibold" style={{ color: 'var(--moss)' }}>{cat}</td>
@@ -124,7 +168,7 @@ export default function AdminReports() {
                         <td className="py-3">
                           <span className="badge rounded-pill" style={{ backgroundColor: 'var(--status-success-bg)', color: 'var(--status-success-text)', fontSize: '0.75rem' }}>{totalStock} units</span>
                         </td>
-                        <td className="py-3 fw-semibold" style={{ color: 'var(--zest)' }}>₱{avgPrice.toFixed(2)}</td>
+                        <td className="py-3 fw-semibold" style={{ color: 'var(--zest)' }}>₱{avgPrice}</td>
                       </tr>
                     );
                   })}
