@@ -6,10 +6,9 @@ import StarRating from '../../components/fn/StarRating';
 
 export default function ProductDetail() {
   const { id } = useParams();
-    const { products, addToCart, addReview, getProductReviews, currentUser, toggleFavourite, favourites } = useApp();
+  const { products, addToCart, addReview, getProductReviews, currentUser, toggleFavourite, favourites } = useApp();
   const navigate = useNavigate();
-    const product = products.find(p => p.id === parseInt(id));
-  const [qty, setQty] = useState(1);
+  const product = products.find(p => String(p.id) === String(id));  const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [review, setReview] = useState({ rating: 5, comment: '' });
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
@@ -22,7 +21,7 @@ export default function ProductDetail() {
   );
 
   const reviews = getProductReviews(product.id);
-    const related = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
+  const related = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
   const isFav = favourites.includes(product.id);
 
   const handleAdd = () => {
