@@ -48,10 +48,13 @@ export async function createOrder(req, res, next) {
     const ids = products.map(p => p.productId);
     const dbProducts = await Product.find({ _id: { $in: ids } }).select('_id price');
 
-    if (dbProducts.length !== new Set(ids.map(String)).size) {
+    const uniqueIds = [...new Set(ids.map(String))];
+    const dbProducts = await Product.find({ _id: { $in: uniqueIds } }).select('_id price');
+
+    if (dbProducts.length !== uniqueIds.length) {
       return res.status(400).json({ success: false, message: 'One or more products not found' });
     }
-
+    
     const priceById = new Map(dbProducts.map(p => [String(p._id), p.price]));
     const subTotal = products.reduce(
       (sum, p) => sum + (priceById.get(String(p.productId)) || 0) * p.quantity,
