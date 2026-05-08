@@ -6,8 +6,8 @@ export default function Cart() {
   const { cart, updateCartQty, removeFromCart, cartTotal, currentUser } = useApp();
   const navigate = useNavigate();
 
-  const delivery = cartTotal > 50 ? 0 : 4.99;
-  const finalTotal = cartTotal + delivery;
+  const delivery = cartTotal >= 500 ? 0 : 49;
+const finalTotal = cartTotal + delivery;
 
   if (cart.length === 0) return (
     <div className="container py-5 text-center" style={{ minHeight: '70vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
