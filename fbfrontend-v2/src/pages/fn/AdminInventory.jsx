@@ -26,7 +26,7 @@ export default function AdminInventory() {
   };
 
 
-  const lowCount = products.filter(p => p.stock < 30).length;
+  const lowCount = products.filter(p => p.stock < 40).length;
 
   const outCount = products.filter(p => p.stock <= 0).length;
 
@@ -42,7 +42,7 @@ export default function AdminInventory() {
           ['bi-box-seam', 'Total SKUs', products.length, 'var(--status-info-text)'],
         
           ['bi-check-circle', 'In Stock', products.filter(p=>p.stock>80).length, 'var(--status-success-text)'],
-          ['bi-exclamation-triangle', 'Low Stock (<30)', lowCount, 'var(--zest)'],
+          ['bi-exclamation-triangle', 'Low Stock', lowCount, 'var(--zest)'],
           ['bi-x-circle', 'Out of Stock', outCount, 'var(--status-danger-text)'],
         ].map(([icon, label, count, color]) => (
           <div key={label} className="col-6 col-md-3">

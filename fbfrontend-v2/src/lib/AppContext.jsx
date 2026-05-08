@@ -37,6 +37,7 @@ export function AppProvider({ children }) {
   }, []);
 
   // ── Fetch orders from backend (MongoDB Atlas) ───────────────────────────────
+
   useEffect(() => {
     const fetchOrders = async () => {
       try {
@@ -69,6 +70,7 @@ export function AppProvider({ children }) {
   }, []);
 
   // ── Fetch users from backend ───────────────────────────────────────────────
+  // This is used for admin user management and order-user mapping. In a real app, consider pagination for large user bases.
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -95,6 +97,7 @@ export function AppProvider({ children }) {
   }, []);
 
   // ── Cart ──────────────────────────────────────────────────────────────────
+  // Adds product to cart or updates the quantity if it already exists. Default qty is 1.
   const addToCart = (product, qty = 1) => {
     setCart(prev => {
       const exists = prev.find(i => i.id === product.id);
@@ -102,6 +105,7 @@ export function AppProvider({ children }) {
       return [...prev, { ...product, qty }];
     });
   };
+  // Updates cart item
   const updateCartQty = (id, qty) => {
     if (qty <= 0) return removeFromCart(id);
     setCart(prev => prev.map(i => i.id === id ? { ...i, qty } : i));
@@ -112,6 +116,7 @@ export function AppProvider({ children }) {
   const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
 
   // ── Favourites ────────────────────────────────────────────────────────────
+  //lets you toggle favoutire products
   const toggleFavourite = (productId) => {
     setFavourites(prev =>
       prev.includes(productId) ? prev.filter(id => id !== productId) : [...prev, productId]
@@ -121,7 +126,7 @@ export function AppProvider({ children }) {
   // ── Orders ────────────────────────────────────────────────────────────────
   const placeOrder = async (orderData) => {
     if (!currentUser?.id) throw new Error('User not authenticated');
-
+    
     const payload = {
       userId: currentUser.id,
       products: cart.map((i) => ({ productId: i.id, quantity: i.qty })),
@@ -130,10 +135,10 @@ export function AppProvider({ children }) {
       paymentMethod: orderData.paymentMethod,
       deliveryFee: orderData.deliveryFee ?? 0,
     };
-
+    // waits an response to axios instance if orders are successfully added in the database and then update the orders state in frontend
     const res = await axiosInstance.post('/orders', payload);
     const o = res.data?.data;
-
+    //able to add a new order in customer side
     const newOrder = {
       id: o._id,
       userId: o.user?._id || o.user,
@@ -182,7 +187,7 @@ export function AppProvider({ children }) {
       console.error('Failed to update order status:', error);
     }
   };
-
+  //allowing to retrieve each user's orders :p
   const getUserOrders = (userId) => orders.filter(o => o.userId === userId);
 
   // ── Products ──────────────────────────────────────────────────────────────
@@ -192,14 +197,14 @@ export function AppProvider({ children }) {
     if (!updated) return;
     setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...updated, id: updated._id } : p)));
   };
-
+  //This function able to add product in the database and also update the state of products in frontend
   const addProduct = async (data) => {
     const res = await axiosInstance.post('/products', data);
     const created = res.data?.data;
     if (!created) return;
     setProducts((prev) => [...prev, { ...created, id: created._id }]);
   };
-
+  //this function allows admins to delete an product in products table
   const deleteProduct = async (id) => {
     await axiosInstance.delete(`/products/${id}`);
     setProducts((prev) => prev.filter((p) => p.id !== id));
