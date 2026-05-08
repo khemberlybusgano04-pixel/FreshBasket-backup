@@ -1,85 +1,52 @@
-Bugs fixed as of 5/3/2026
+# FreshBasket
 
-Users Side + Sign up
+## What changed (May 2026)
 
-- card filter fixed
-- Order summary card fixed
-- phone number condition fixed(now has a maximum of 11 digits and cannot type characters)
+- **Removed promo codes**: promo UI + admin promo management are no longer part of the app.
+- **Removed delivery zones**: delivery zone selection + admin delivery zones page are no longer part of the app.
+- **Connected products + orders to MongoDB Atlas**:
+  - Frontend now loads **products** from the backend (`GET /products`).
+  - Frontend now creates and loads **orders** from the backend (`POST /orders`, `GET /orders`), and admin status updates call (`PATCH /orders/:id`).
+- **Fixed `Checkout.jsx`**: removed promo + delivery zone dependencies and cleaned up confirmation rendering.
 
+## Project structure
 
-Admin Side
+- **Frontend**: `fbfrontend-v2/` (Vite/React)
+- **Backend**: `backend/` (Express + Mongoose)
 
-- Order's Dashboard fixed into string formatted
+## Environment variables
 
-Bugs fixed as of 5/4/2026
+### Backend (`backend/.env`)
 
-Admin Customers
+- **`MONGODB_URI`**: MongoDB Atlas connection string (recommended) or local MongoDB URI
+  - Example: `mongodb+srv://<user>:<pass>@<cluster>/<db>?retryWrites=true&w=majority`
+- **`PORT`**: default `5000`
+- **`API_PREFIX`**: default `/api/v1`
+- **`CORS_ORIGIN`**: comma-separated allowed origins (default `http://localhost:5173`)
 
-- Added users state to AppContext to fetch and provide users data
-- Implemented useEffect hook in AppContext to fetch users from backend `/users` endpoint
-- Added data transformation to map backend fields (full_name → name, _id → id) to frontend expectations
-- Generated dynamic avatars using DiceBear API based on user email/username
-- Removed undefined `authenticateAdmin` middleware from `/users` route in backend
-- Customers now display correctly with their order history and total spent 
+### Frontend (`fbfrontend-v2/.env`)
 
-Customer Profile
+- **`VITE_API_URL`**: backend base URL including API prefix
+  - Default: `http://localhost:5000/api/v1`
 
-- Created updateProfileRequest API function in auth.js for backend PATCH integration
-- Implemented full profile update functionality in AppContext with data transformation (name → full_name)
-- Added loading state while profile is being saved with visual feedback (disabled button, "Saving..." text)
-- Added error handling and error message display for failed profile updates
-- Added phone number validation (numbers only, max 11 digits) matching SignUp form constraints
-- Phone field now validates input in real-time, preventing non-numeric characters
-- Added success notification alert when profile updates successfully
-- Profile updates now persist to localStorage and sync with AuthContext
-- Save button disabled during API request to prevent duplicate submissions
-- Added updateUser method to AuthContext to sync profile changes with currentUser state
-- Full name and other profile fields now update immediately in the UI after save (fixed display issue)
-- Fixed backend PATCH endpoint to only hash password when it's being updated (was failing on profile-only updates)
+## Run locally
 
-Bugs fixed as of 5/5/2026
+### Backend
 
-Cart Component
+```bash
+cd backend
+npm install
+npm run dev
+```
 
-- Refactored Cart component to use useReducer for promo state management
-- Added promoReducer with actions: SET_INPUT, APPLY_SUCCESS, APPLY_FAILURE, CLEAR_PROMO
-- Improved state handling for promo input, applied promo, and error messages
-- Fixed discount calculation to use promoState.appliedPromo
-- Updated JSX to reference promoState properties correctly
-- Added useEffect to sync profile form with currentUser changes
+### Frontend
 
-Product Tags
+```bash
+cd fbfrontend-v2
+npm install
+npm run dev
+```
 
-- Fixed Shop.jsx to support real tag filtering instead of just searching product names
-- Added selectedTag state and updated filtering logic to check product.tags array
-- Search now includes both product names and tags for better discoverability
-- Tag buttons now toggle selection with visual feedback (highlighted when active)
-- Removed unnecessary "Clear Tag Filter" button for cleaner UI
+## Notes
 
-Account Tabs
-
-- Fixed Account component to sync tab selection with URL path using useLocation
-- Added getTabFromPath function to handle /account, /account/orders, /account/favourites routes
-- Sidebar buttons now navigate properly between profile, orders, and favourites tabs
-- Added route alias /account/favorites for better accessibility
-- Orders and favourites now display correctly based on currentUser data
-- Added useEffect to refresh form data when currentUser changes
-
-MongoDB Cluster Setup
-
-- Updated backend/.env to use MongoDB Atlas cluster connection string
-- Added MONGODB_USER and MONGODB_PASSWORD for cluster authentication
-- Ready for deployment to Render (backend) and Vercel (frontend)
-
-Changes and fixes as of 5/8/2026
-
-- added clear filter next to showing results
-- added clear filter button to clear all filters
-
-
-:D
-
-admin account if na save ba for testing purposes
-
-user: kheniethforthree3s@gmail.com
-pass: Aqwf45
+- Do **not** commit real credentials into `Readme.md` or any `.env` files.

@@ -24,8 +24,6 @@ import AdminOrders    from '@/pages/fn/AdminOrders';
 import AdminProducts  from '@/pages/fn/AdminProducts';
 import AdminInventory from '@/pages/fn/AdminInventory';
 import AdminCustomers from '@/pages/fn/AdminCustomers';
-import AdminPromos    from '@/pages/fn/AdminPromos';
-import AdminDelivery  from '@/pages/fn/AdminDelivery';
 import AdminReports   from '@/pages/fn/AdminReports';
 
 const WithShell = ({ children }) => <><Navbar />{children}<Footer /></>;
@@ -64,8 +62,6 @@ function App() {
                   <Route path="products"    element={<AdminProducts />} />
                   <Route path="inventory"   element={<AdminInventory />} />
                   <Route path="customers"   element={<AdminCustomers />} />
-                  <Route path="promos"      element={<AdminPromos />} />
-                  <Route path="delivery"    element={<AdminDelivery />} />
                   <Route path="reports"     element={<AdminReports />} />
                 </Route>
 

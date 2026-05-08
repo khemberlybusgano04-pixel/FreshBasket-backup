@@ -59,7 +59,6 @@ export default function AdminOrders() {
                     <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
                       <span className="fw-bold" style={{ color: 'var(--moss)' }}>{order.id}</span>
                       <span className="badge rounded-pill px-2 text-capitalize" style={{ backgroundColor: statusStyle.bg, color: statusStyle.text, fontSize: '0.7rem' }}>{order.status}</span>
-                      {order.promoCode && <span className="badge rounded-pill" style={{ backgroundColor: 'var(--status-success-bg)', color: 'var(--status-success-text)', fontSize: '0.65rem' }}><i className="bi bi-tag me-1"></i>{order.promoCode}</span>}
                     </div>
                     <small style={{ color: 'var(--sage)' }}><i className="bi bi-person me-1"></i>{order.customerName} · {order.email}</small><br />
                     <small style={{ color: 'var(--sage)' }}><i className="bi bi-geo-alt me-1"></i>{order.address}</small><br />

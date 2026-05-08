@@ -45,21 +45,6 @@ export const MOCK_REVIEWS = [
   { id: 5, productId: 10, userId: null, userName: 'Adhara C.',   rating: 5, comment: 'Perfectly ripe avocados. Will order again!',               date: '2026-03-25' },
 ];
 
-// ── Promos ────────────────────────────────────────────────────────────────────
-export const MOCK_PROMOS = [
-  { id: 1, code: 'FRESH10',  discount: 10, type: 'percentage', minOrder: 500, active: true,  uses: 45,  maxUses: 100, expiresAt: '2026-05-01' },
-  { id: 2, code: 'VEGGIE15', discount: 15, type: 'percentage', minOrder: 700, active: true,  uses: 23,  maxUses: 50,  expiresAt: '2026-04-30' },
-  { id: 3, code: 'WELCOME50', discount: 50, type: 'fixed',      minOrder: 300, active: true,  uses: 112, maxUses: 500, expiresAt: '2026-12-31' },
-  { id: 4, code: 'SUMMER20', discount: 20, type: 'percentage', minOrder: 1000, active: false, uses: 88,  maxUses: 200, expiresAt: '2026-03-31' },
-];
-
-// ── Static reference data ─────────────────────────────────────────────────────
-export const DELIVERY_ZONES = [
-  { id: 1, name: 'Zone A - City Centre', fee: 50,  minOrder: 500, estimatedTime: 'Same Day' },
-  { id: 2, name: 'Zone B - Suburbs',     fee: 80,  minOrder: 700, estimatedTime: 'Next Day' },
-  { id: 3, name: 'Zone C - Outer Areas', fee: 120, minOrder: 1000, estimatedTime: '2-3 Days' },
-];
-
 export const CATEGORIES = [
   { id: 'all',        label: 'All Products', icon: 'bi-grid-3x3-gap' },
   { id: 'fruits',     label: 'Fresh Fruits', icon: 'bi-apple'        },

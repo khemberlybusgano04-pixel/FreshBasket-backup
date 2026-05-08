@@ -1,50 +1,80 @@
-import React, { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useReducer } from 'react';
+import { Link } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
-import { DELIVERY_ZONES } from '../../lib/mockData';
+
+function checkoutReducer(state, action) {
+  switch (action.type) {
+    case 'SET_FIELD':
+      return { ...state, form: { ...state.form, [action.key]: action.value } };
+    case 'SET_STEP':
+      return { ...state, step: action.step };
+    case 'SET_LOADING':
+      return { ...state, loading: action.loading };
+    case 'SET_COMPLETED_ORDER':
+      return { ...state, completedOrder: action.order };
+    case 'SET_ADDRESS_IF_EMPTY': {
+      if (state.form.address) return state;
+      return { ...state, form: { ...state.form, address: action.address || '' } };
+    }
+    default:
+      return state;
+  }
+}
 
 export default function Checkout() {
-  const { cart, cartTotal, currentUser, placeOrder, clearCart } = useApp();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const { discount = 0, appliedPromo = null, finalTotal = cartTotal + 4.99 } = location.state || {};
+  const { cart, cartTotal, currentUser, placeOrder } = useApp();
 
-  const today = new Date();
-  const minDate = new Date(today.setDate(today.getDate() + 1)).toISOString().split('T')[0];
-  const maxDate = new Date(today.setDate(today.getDate() + 14)).toISOString().split('T')[0];
+  const { minDate, maxDate } = useMemo(() => {
+    const base = new Date();
+    const min = new Date(base);
+    min.setDate(min.getDate() + 1);
+    const max = new Date(base);
+    max.setDate(max.getDate() + 14);
+    return {
+      minDate: min.toISOString().split('T')[0],
+      maxDate: max.toISOString().split('T')[0],
+    };
+  }, []);
 
-  const [form, setForm] = useState({
-    address: currentUser?.address || '',
-    deliveryDate: minDate,
-    deliveryZone: '1',
-    paymentMethod: 'card',
-    cardNumber: '',
-    cardName: '',
-    cardExpiry: '',
-    cardCvv: '',
-  });
-  const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [completedOrder, setCompletedOrder] = useState(null);
+  const [state, dispatch] = useReducer(checkoutReducer, null, () => ({
+    form: {
+      address: currentUser?.address || '',
+      deliveryDate: minDate,
+      paymentMethod: 'card',
+      cardNumber: '',
+      cardName: '',
+      cardExpiry: '',
+      cardCvv: '',
+    },
+    step: 1,
+    loading: false,
+    completedOrder: null,
+  }));
 
-  const set = (key) => (e) => setForm(p => ({ ...p, [key]: e.target.value }));
+  const { form, step, loading, completedOrder } = state;
+  const set = (key) => (e) => dispatch({ type: 'SET_FIELD', key, value: e.target.value });
 
-  const selectedZone = DELIVERY_ZONES.find(z => z.id === parseInt(form.deliveryZone));
-  const deliveryFee = cartTotal > 50 ? 0 : selectedZone?.fee || 4.99;
-  const total = cartTotal - discount + deliveryFee;
+  useEffect(() => {
+    dispatch({ type: 'SET_ADDRESS_IF_EMPTY', address: currentUser?.address });
+  }, [currentUser?.address]);
+
+  const deliveryFee = cartTotal > 50 ? 0 : 4.99;
+  const total = cartTotal + deliveryFee;
 
   const handlePlaceOrder = async () => {
-    setLoading(true);
-    await new Promise(r => setTimeout(r, 1500));
-    const order = placeOrder({
-      total,
-      deliveryDate: form.deliveryDate,
-      address: form.address,
-      paymentMethod: form.paymentMethod,
-      promoCode: appliedPromo?.code || null,
-    });
-    setCompletedOrder(order);
-    setLoading(false);
+    dispatch({ type: 'SET_LOADING', loading: true });
+    try {
+      const order = await placeOrder({
+        total,
+        deliveryDate: form.deliveryDate,
+        address: form.address,
+        paymentMethod: form.paymentMethod,
+        deliveryFee,
+      });
+      dispatch({ type: 'SET_COMPLETED_ORDER', order });
+    } finally {
+      dispatch({ type: 'SET_LOADING', loading: false });
+    }
   };
 
   if (completedOrder) return (
@@ -54,27 +84,19 @@ export default function Checkout() {
       </div>
       <h2 style={{ fontFamily: "'Playfair Display', serif", color: 'var(--moss)', marginBottom: 8 }}>Order Confirmed!</h2>
       <p style={{ color: 'var(--sage)', marginBottom: 4 }}>Your fresh produce is being prepared.</p>
-      <p className="fw-semibold mb-4" style={{ color: 'var(--zest)', fontSize: '1.1rem' }}>{completedOrder.
-// @ts-ignore
-      id}</p>
+      <p className="fw-semibold mb-4" style={{ color: 'var(--zest)', fontSize: '1.1rem' }}>{completedOrder.id}</p>
       <div className="p-4 rounded-3 mb-4" style={{ backgroundColor: 'var(--surface-muted)', border: '1px solid #e8e4de', maxWidth: 360 }}>
         <div className="small d-flex justify-content-between mb-2">
           <span style={{ color: 'var(--sage)' }}>Expected Delivery</span>
-          <span style={{ color: 'var(--moss)', fontWeight: 600 }}>{completedOrder.
-// @ts-ignore
-          deliveryDate}</span>
+          <span style={{ color: 'var(--moss)', fontWeight: 600 }}>{completedOrder.deliveryDate}</span>
         </div>
         <div className="small d-flex justify-content-between mb-2">
           <span style={{ color: 'var(--sage)' }}>Delivery Address</span>
-          <span style={{ color: 'var(--moss)', fontWeight: 500, maxWidth: 180, textAlign: 'right' }}>{completedOrder.
-// @ts-ignore
-          address}</span>
+          <span style={{ color: 'var(--moss)', fontWeight: 500, maxWidth: 180, textAlign: 'right' }}>{completedOrder.address}</span>
         </div>
         <div className="small d-flex justify-content-between">
           <span style={{ color: 'var(--sage)' }}>Total Paid</span>
-          <span style={{ color: 'var(--zest)', fontWeight: 700, fontSize: '1rem' }}>₱{completedOrder.
-// @ts-ignore
-          total.toFixed(2)}</span>
+          <span style={{ color: 'var(--zest)', fontWeight: 700, fontSize: '1rem' }}>₱{completedOrder.total.toFixed(2)}</span>
         </div>
       </div>
       <div className="d-flex gap-3">
@@ -117,23 +139,14 @@ export default function Checkout() {
                     <input type="text" className="form-control" value={form.address} onChange={set('address')} required style={{ borderColor: 'var(--bs-border-color)', boxShadow: 'none', backgroundColor: 'var(--surface-muted)' }} />
                   </div>
                 </div>
-                <div className="mb-3">
-                  <label className="form-label small fw-medium" style={{ color: 'var(--moss)' }}>Delivery Zone</label>
-                  <select className="form-select" value={form.deliveryZone} onChange={set('deliveryZone')} style={{ borderColor: 'var(--bs-border-color)', boxShadow: 'none', backgroundColor: 'var(--surface-muted)' }}>
-                    {DELIVERY_ZONES.map(z => (
-                      <option key={z.id} value={z.id}>{z.name} — ₱{z.fee} fee — {z.estimatedTime}</option>
-                    ))}
-                  </select>
-                </div>
                 <div className="mb-4">
                   <label className="form-label small fw-medium" style={{ color: 'var(--moss)' }}>Delivery Date</label>
                   <div className="input-group">
                     <span className="input-group-text" style={{ backgroundColor: 'var(--surface-muted)', borderColor: 'var(--bs-border-color)' }}><i className="bi bi-calendar" style={{ color: 'var(--sage)' }}></i></span>
                     <input type="date" className="form-control" min={minDate} max={maxDate} value={form.deliveryDate} onChange={set('deliveryDate')} style={{ borderColor: 'var(--bs-border-color)', boxShadow: 'none', backgroundColor: 'var(--surface-muted)' }} />
                   </div>
-                  {selectedZone && <small className="mt-1 d-block" style={{ color: 'var(--sage)' }}><i className="bi bi-info-circle me-1"></i>{selectedZone.estimatedTime} delivery for {selectedZone.name}</small>}
                 </div>
-                <button onClick={() => setStep(2)} className="btn fw-bold py-2 px-5" disabled={!form.address || !form.deliveryDate}
+                <button onClick={() => dispatch({ type: 'SET_STEP', step: 2 })} className="btn fw-bold py-2 px-5" disabled={!form.address || !form.deliveryDate}
                   style={{ backgroundColor: 'var(--zest)', color: 'var(--surface-card)', border: 'none', borderRadius: 0, letterSpacing: '0.5px' }}>
                   Continue to Payment <i className="bi bi-arrow-right ms-2"></i>
                 </button>
@@ -146,7 +159,7 @@ export default function Checkout() {
                 <h5 className="fw-bold mb-4" style={{ color: 'var(--moss)', fontFamily: "'Playfair Display', serif" }}>Payment Method</h5>
                 <div className="d-flex gap-3 mb-4">
                   {[['card', 'bi-credit-card', 'Credit/Debit Card'], ['cash', 'bi-cash', 'Cash on Delivery']].map(([val, icon, label]) => (
-                    <button key={val} onClick={() => setForm(p => ({...p, paymentMethod: val}))} className="btn flex-fill py-3 d-flex flex-column align-items-center gap-1"
+                    <button key={val} onClick={() => dispatch({ type: 'SET_FIELD', key: 'paymentMethod', value: val })} className="btn flex-fill py-3 d-flex flex-column align-items-center gap-1"
                       style={{ backgroundColor: form.paymentMethod === val ? 'var(--status-warning-bg)' : 'var(--surface-muted)', border: `2px solid ${form.paymentMethod === val ? 'var(--zest)' : 'var(--bs-border-color)'}`, borderRadius: 12, transition: 'all 0.2s' }}>
                       <i className={`bi ${icon}`} style={{ fontSize: '1.4rem', color: form.paymentMethod === val ? 'var(--zest)' : 'var(--sage)' }}></i>
                       <span className="small fw-medium" style={{ color: 'var(--moss)' }}>{label}</span>
@@ -178,10 +191,10 @@ export default function Checkout() {
                 )}
 
                 <div className="d-flex gap-2">
-                  <button onClick={() => setStep(1)} className="btn px-4 py-2" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--moss)', border: 'none', borderRadius: 0 }}>
+                  <button onClick={() => dispatch({ type: 'SET_STEP', step: 1 })} className="btn px-4 py-2" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--moss)', border: 'none', borderRadius: 0 }}>
                     <i className="bi bi-arrow-left me-2"></i>Back
                   </button>
-                  <button onClick={() => setStep(3)} className="btn fw-bold py-2 px-4 flex-fill"
+                  <button onClick={() => dispatch({ type: 'SET_STEP', step: 3 })} className="btn fw-bold py-2 px-4 flex-fill"
                     style={{ backgroundColor: 'var(--zest)', color: 'var(--surface-card)', border: 'none', borderRadius: 0 }}>
                     Review Order <i className="bi bi-arrow-right ms-2"></i>
                   </button>
@@ -222,7 +235,7 @@ export default function Checkout() {
                 ))}
 
                 <div className="d-flex gap-2 mt-4">
-                  <button onClick={() => setStep(2)} className="btn px-4 py-2" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--moss)', border: 'none', borderRadius: 0 }}>
+                  <button onClick={() => dispatch({ type: 'SET_STEP', step: 2 })} className="btn px-4 py-2" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--moss)', border: 'none', borderRadius: 0 }}>
                     <i className="bi bi-arrow-left me-2"></i>Back
                   </button>
                   <button onClick={handlePlaceOrder} disabled={loading} className="btn fw-bold py-2 px-4 flex-fill"
@@ -250,13 +263,8 @@ export default function Checkout() {
               <div className="d-flex justify-content-between mb-1 small">
                 <span style={{ color: 'var(--sage)' }}>Subtotal</span><span style={{ color: 'var(--moss)' }}>₱{cartTotal.toFixed(2)}</span>
               </div>
-              {discount > 0 && (
-                <div className="d-flex justify-content-between mb-1 small">
-                  <span style={{ color: 'var(--status-success-text)' }}>Discount</span><span style={{ color: 'var(--status-success-text)', fontWeight: 600 }}>₱{discount.toFixed(2)}</span>
-                </div>
-              )}
               <div className="d-flex justify-content-between mb-3 small">
-                <span style={{ color: 'var(--sage)' }}>Delivery ({selectedZone?.name})</span>
+                <span style={{ color: 'var(--sage)' }}>Delivery</span>
                 <span style={{ color: deliveryFee === 0 ? 'var(--status-success-text)' : 'var(--moss)' }}>{deliveryFee === 0 ? 'FREE' : `₱${deliveryFee.toFixed(2)}`}</span>
               </div>
               <div className="d-flex justify-content-between fw-bold pt-2" style={{ borderTop: '2px solid #f0ede8' }}>

@@ -37,10 +37,24 @@ const orderSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    address: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    deliveryDate: {
+      type: String,
+      required: true,
+    },
+    paymentMethod: {
+      type: String,
+      enum: ['card', 'cash'],
+      required: true,
+    },
     status: {
       type: String,
-      enum: ['pending', 'completed'],
-      default: 'pending',
+      enum: ['confirmed', 'packing', 'delivering', 'delivered', 'cancelled'],
+      default: 'confirmed',
       index: true,
     },
   },

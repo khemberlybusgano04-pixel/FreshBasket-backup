@@ -1,5 +1,5 @@
 import express from 'express';
-import { createOrder, getAllOrders, getOrdersByUser } from '../controllers/order.controller.js';
+import { createOrder, getAllOrders, getOrdersByUser, updateOrderStatus } from '../controllers/order.controller.js';
 
 const router = express.Router();
 
@@ -11,6 +11,9 @@ router.get('/', getAllOrders);
 
 // GET /api/orders/:userId (get orders of a user)
 router.get('/:userId', getOrdersByUser);
+
+// PATCH /api/orders/:id (update order status)
+router.patch('/:id', updateOrderStatus);
 
 export default router;
 

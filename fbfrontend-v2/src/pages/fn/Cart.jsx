@@ -1,50 +1,13 @@
-import React, { useReducer } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
 
-const initialPromoState = {
-  promoInput: '',
-  appliedPromo: null,
-  promoError: '',
-};
-
-function promoReducer(state, action) {
-  switch (action.type) {
-    case 'SET_INPUT':
-      return { ...state, promoInput: action.payload, promoError: '' };
-    case 'APPLY_SUCCESS':
-      return { ...state, appliedPromo: action.payload, promoError: '' };
-    case 'APPLY_FAILURE':
-      return { ...state, appliedPromo: null, promoError: action.payload };
-    case 'CLEAR_PROMO':
-      return initialPromoState;
-    default:
-      return state;
-  }
-}
-
 export default function Cart() {
-    const { cart, updateCartQty, removeFromCart, cartTotal, currentUser, validatePromo } = useApp();
+  const { cart, updateCartQty, removeFromCart, cartTotal, currentUser } = useApp();
   const navigate = useNavigate();
-  const [promoState, dispatch] = useReducer(promoReducer, initialPromoState);
-
-  const applyPromo = () => {
-    const result = validatePromo(promoState.promoInput.toUpperCase(), cartTotal);
-    if (result.valid) {
-      dispatch({ type: 'APPLY_SUCCESS', payload: result.promo });
-    } else {
-      dispatch({ type: 'APPLY_FAILURE', payload: result.error });
-    }
-  };
-
-  const discount = promoState.appliedPromo
-        ? promoState.appliedPromo.type === 'percentage'
-            ? (cartTotal * promoState.appliedPromo.discount) / 100
-            : promoState.appliedPromo.discount
-    : 0;
 
   const delivery = cartTotal > 50 ? 0 : 4.99;
-  const finalTotal = cartTotal - discount + delivery;
+  const finalTotal = cartTotal + delivery;
 
   if (cart.length === 0) return (
     <div className="container py-5 text-center" style={{ minHeight: '70vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
@@ -108,28 +71,10 @@ export default function Cart() {
             <div className="p-4 rounded-3 sticky-top" style={{ backgroundColor: 'var(--surface-card)', border: '1px solid #e8e4de', top: '80px', zIndex: 1 }}>
               <h5 className="fw-bold mb-4" style={{ color: 'var(--moss)', fontFamily: "'Playfair Display', serif" }}>Order Summary</h5>
 
-              {/* Promo Code */}
-              <div className="mb-4">
-                <label className="form-label small fw-medium" style={{ color: 'var(--moss)' }}>Promo Code</label>
-                <div className="input-group">
-                  <input type="text" className="form-control" placeholder="Enter code" value={promoState.promoInput} onChange={e => dispatch({ type: 'SET_INPUT', payload: e.target.value.toUpperCase() })}
-                    style={{ borderColor: 'var(--bs-border-color)', boxShadow: 'none', fontSize: '0.85rem', borderRadius: '8px 0 0 8px' }} />
-                  <button className="btn fw-semibold" onClick={applyPromo} style={{ backgroundColor: 'var(--moss)', color: 'var(--surface-card)', border: 'none', borderRadius: '0 8px 8px 0', fontSize: '0.82rem' }}>Apply</button>
-                </div>
-                {promoState.promoError && <small className="text-danger d-block mt-1">{promoState.promoError}</small>}
-                {promoState.appliedPromo && <small className="d-block mt-1" style={{ color: 'var(--status-success-text)' }}><i className="bi bi-check-circle me-1"></i>"{promoState.appliedPromo.code}" applied!</small>}
-              </div>
-
               <div className="d-flex justify-content-between mb-2 small">
                 <span style={{ color: 'var(--sage)' }}>Subtotal</span>
                 <span style={{ color: 'var(--moss)', fontWeight: 500 }}>₱{cartTotal.toFixed(2)}</span>
               </div>
-              {discount > 0 && promoState.appliedPromo && (
-                <div className="d-flex justify-content-between mb-2 small">
-                  <span style={{ color: 'var(--status-success-text)' }}>Discount ({promoState.appliedPromo.code})</span>
-                  <span style={{ color: 'var(--status-success-text)', fontWeight: 600 }}>-₱{discount.toFixed(2)}</span>
-                </div>
-              )}
               <div className="d-flex justify-content-between mb-3 small">
                 <span style={{ color: 'var(--sage)' }}>Delivery</span>
                 <span style={{ color: delivery === 0 ? 'var(--status-success-text)' : 'var(--moss)', fontWeight: 500 }}>{delivery === 0 ? 'FREE' : `₱${delivery.toFixed(2)}`}</span>
@@ -146,7 +91,7 @@ export default function Cart() {
               </div>
 
               {currentUser ? (
-                <button onClick={() => navigate('/checkout', { state: { discount, appliedPromo: promoState.appliedPromo, finalTotal } })} className="btn w-100 fw-bold py-3" style={{ backgroundColor: 'var(--zest)', color: 'var(--surface-card)', border: 'none', borderRadius: 0, letterSpacing: '0.5px' }}>
+                <button onClick={() => navigate('/checkout')} className="btn w-100 fw-bold py-3" style={{ backgroundColor: 'var(--zest)', color: 'var(--surface-card)', border: 'none', borderRadius: 0, letterSpacing: '0.5px' }}>
                   Proceed to Checkout <i className="bi bi-arrow-right ms-2"></i>
                 </button>
               ) : (

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../api/axios';
 import { updateProfileRequest } from '../api/auth';
-import { MOCK_PRODUCTS, MOCK_ORDERS, MOCK_REVIEWS, MOCK_PROMOS } from './mockData';
+import { MOCK_PRODUCTS, MOCK_ORDERS, MOCK_REVIEWS } from './mockData';
 
 const AppContext = createContext(null);
 
@@ -16,8 +16,57 @@ export function AppProvider({ children }) {
   const [products, setProducts] = useState(MOCK_PRODUCTS);
   const [orders, setOrders] = useState(MOCK_ORDERS);
   const [reviews, setReviews] = useState(MOCK_REVIEWS);
-  const [promos, setPromos] = useState(MOCK_PROMOS);
   const [users, setUsers] = useState([]);
+
+  // ── Fetch products from backend (MongoDB Atlas) ─────────────────────────────
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await axiosInstance.get('/products');
+        const data = res.data?.data || [];
+        const transformed = data.map((p) => ({
+          ...p,
+          id: p._id,
+        }));
+        setProducts(transformed);
+      } catch (error) {
+        console.error('Failed to fetch products:', error);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  // ── Fetch orders from backend (MongoDB Atlas) ───────────────────────────────
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const res = await axiosInstance.get('/orders');
+        const data = res.data?.data || [];
+        const transformed = data.map((o) => ({
+          id: o._id,
+          userId: o.user?._id || o.user,
+          customerName: o.user?.full_name || o.user?.name || 'Customer',
+          email: o.user?.email || 'N/A',
+          date: (o.createdAt || new Date().toISOString()).split('T')[0],
+          status: o.status,
+          items: (o.products || []).map((line) => ({
+            productId: line.productId?._id || line.productId,
+            name: line.productId?.name || 'Product',
+            qty: line.quantity,
+            price: line.productId?.price ?? 0,
+          })),
+          total: o.totalPrice ?? 0,
+          deliveryDate: o.deliveryDate || '',
+          address: o.address || '',
+          paymentMethod: o.paymentMethod || '',
+        }));
+        setOrders(transformed);
+      } catch (error) {
+        console.error('Failed to fetch orders:', error);
+      }
+    };
+    fetchOrders();
+  }, []);
 
   // ── Fetch users from backend ───────────────────────────────────────────────
   useEffect(() => {
@@ -70,36 +119,74 @@ export function AppProvider({ children }) {
   };
 
   // ── Orders ────────────────────────────────────────────────────────────────
-  const placeOrder = (orderData) => {
-    const newOrder = {
-      id: `ORD-${String(orders.length + 1).padStart(3, '0')}`,
-      userId: currentUser?.id,
-      customerName: currentUser?.name,
-      email: currentUser?.email,
-      date: new Date().toISOString().split('T')[0],
-      status: 'confirmed',
-      items: cart.map(i => ({ productId: i.id, name: i.name, qty: i.qty, price: i.price })),
-      total: orderData.total,
+  const placeOrder = async (orderData) => {
+    if (!currentUser?.id) throw new Error('User not authenticated');
+
+    const payload = {
+      userId: currentUser.id,
+      products: cart.map((i) => ({ productId: i.id, quantity: i.qty })),
       deliveryDate: orderData.deliveryDate,
       address: orderData.address,
       paymentMethod: orderData.paymentMethod,
-      promoCode: orderData.promoCode || null,
+      deliveryFee: orderData.deliveryFee ?? 0,
     };
-    setOrders(prev => [newOrder, ...prev]);
+
+    const res = await axiosInstance.post('/orders', payload);
+    const o = res.data?.data;
+
+    const newOrder = {
+      id: o._id,
+      userId: o.user?._id || o.user,
+      customerName: o.user?.full_name || o.user?.name || currentUser?.name || 'Customer',
+      email: o.user?.email || currentUser?.email || 'N/A',
+      date: (o.createdAt || new Date().toISOString()).split('T')[0],
+      status: o.status,
+      items: (o.products || []).map((line) => ({
+        productId: line.productId?._id || line.productId,
+        name: line.productId?.name || 'Product',
+        qty: line.quantity,
+        price: line.productId?.price ?? 0,
+      })),
+      total: o.totalPrice ?? orderData.total ?? 0,
+      deliveryDate: o.deliveryDate || orderData.deliveryDate,
+      address: o.address || orderData.address,
+      paymentMethod: o.paymentMethod || orderData.paymentMethod,
+    };
+
+    setOrders((prev) => [newOrder, ...prev]);
     clearCart();
     return newOrder;
   };
-  const updateOrderStatus = (orderId, status) =>
-    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status } : o));
+
+  const updateOrderStatus = async (orderId, status) => {
+    try {
+      await axiosInstance.patch(`/orders/${orderId}`, { status });
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+    } catch (error) {
+      console.error('Failed to update order status:', error);
+    }
+  };
   const getUserOrders = (userId) => orders.filter(o => o.userId === userId);
 
   // ── Products ──────────────────────────────────────────────────────────────
-  const updateProduct = (id, data) =>
-    setProducts(prev => prev.map(p => p.id === id ? { ...p, ...data } : p));
-  const addProduct = (data) =>
-    setProducts(prev => [...prev, { ...data, id: prev.length + 1, rating: 0, reviews: 0 }]);
-  const deleteProduct = (id) =>
-    setProducts(prev => prev.filter(p => p.id !== id));
+  const updateProduct = async (id, data) => {
+    const res = await axiosInstance.patch(`/products/${id}`, data);
+    const updated = res.data?.data;
+    if (!updated) return;
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...updated, id: updated._id } : p)));
+  };
+
+  const addProduct = async (data) => {
+    const res = await axiosInstance.post('/products', data);
+    const created = res.data?.data;
+    if (!created) return;
+    setProducts((prev) => [...prev, { ...created, id: created._id }]);
+  };
+
+  const deleteProduct = async (id) => {
+    await axiosInstance.delete(`/products/${id}`);
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  };
 
   // ── Reviews ───────────────────────────────────────────────────────────────
   const addReview = (review) => {
@@ -109,21 +196,6 @@ export function AppProvider({ children }) {
     ]);
   };
   const getProductReviews = (productId) => reviews.filter(r => r.productId === productId);
-
-  // ── Promos ────────────────────────────────────────────────────────────────
-  const validatePromo = (code, orderTotal) => {
-    const promo = promos.find(p => p.code === code && p.active);
-    if (!promo) return { valid: false, error: 'Invalid promo code' };
-    if (orderTotal < promo.minOrder)
-      return { valid: false, error: `Minimum order of $${promo.minOrder} required` };
-    return { valid: true, promo };
-  };
-  const updatePromo = (id, data) =>
-    setPromos(prev => prev.map(p => p.id === id ? { ...p, ...data } : p));
-  const addPromo = (data) =>
-    setPromos(prev => [...prev, { ...data, id: prev.length + 1, uses: 0 }]);
-  const deletePromo = (id) =>
-    setPromos(prev => prev.filter(p => p.id !== id));
 
   // ── Profile (integrate with backend PATCH endpoint) ──────────────────────
   const updateUserProfile = async (profileData) => {
@@ -176,8 +248,6 @@ export function AppProvider({ children }) {
       orders, updateOrderStatus, placeOrder, getUserOrders,
       // reviews
       reviews, addReview, getProductReviews,
-      // promos
-      promos, validatePromo, updatePromo, addPromo, deletePromo,
       // users
       users,
       // profile
