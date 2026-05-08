@@ -35,7 +35,7 @@ export default function SignIn() {
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&q=80)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.25 }}
         />
         <div className="position-relative text-center z-1">
-          <img src={LOGO_URL} alt="RLKB Fresh Basket" style={{ height: 90, marginBottom: 32, borderRadius: 100 }} />
+            <Link to="/"><img src={LOGO_URL} alt="RLKB Fresh Basket" style={{ height: 90, marginBottom: 32, borderRadius: 100 }} /></Link>
           <h2 style={{ fontFamily: "'Playfair Display', serif", color: 'var(--paper)', fontSize: '2.2rem', lineHeight: 1.2, marginBottom: 16 }}>
             From Farm<br />To Your Table
           </h2>

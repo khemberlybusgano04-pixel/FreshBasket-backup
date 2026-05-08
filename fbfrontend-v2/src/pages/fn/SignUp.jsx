@@ -154,15 +154,17 @@ export default function SignUp() {
         />
 
         <div className="position-relative text-center z-1">
-          <img
-            src={LOGO_URL}
-            alt="Fresh & Natural"
-            style={{
-              height: 80,
-              borderRadius: '50%',
-              marginBottom: 28
-            }}
-          />
+          <Link to="/">
+            <img
+              src={LOGO_URL}
+              alt="Fresh & Natural"
+              style={{
+                height: 80,
+                borderRadius: '50%',
+                marginBottom: 28
+              }}
+            />
+          </Link>
 
           <h2
             style={{

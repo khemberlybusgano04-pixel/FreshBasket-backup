@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 import { loginRequest, signupRequest } from '../api/auth';
+import { Link } from 'react-router-dom';
 
 export const LOGO_URL = '../freshbasket.png';
 
