@@ -8,7 +8,12 @@ export default function ProductCard({ product }) {
   const isFav = favourites.includes(product.id);
 
   return (
-    <div className="card h-100 border-0 shadow-sm overflow-hidden" style={{ borderRadius: 12 }}>
+    // ✅ Wrap the entire card in a Link so clicking anywhere navigates correctly
+    <Link
+      to={`/product/${product.id}`}
+      className="card h-100 border-0 shadow-sm overflow-hidden text-decoration-none"
+      style={{ borderRadius: 12, display: 'block' }}
+    >
       {/* Image */}
       <div className="position-relative overflow-hidden" style={{ height: 200 }}>
         <img
@@ -31,7 +36,7 @@ export default function ProductCard({ product }) {
           <button
             className="btn btn-sm position-absolute top-0 end-0 m-2 d-flex align-items-center justify-content-center rounded-circle border-0"
             style={{ width: 32, height: 32, backgroundColor: isFav ? 'rgba(230,126,34,0.15)' : 'rgba(255,255,255,0.85)', backdropFilter: 'blur(4px)' }}
-            onClick={(e) => { e.preventDefault(); toggleFavourite(product.id); }}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFavourite(product.id); }}
             title={isFav ? 'Remove from favourites' : 'Add to favourites'}
           >
             <i className={`bi bi-heart${isFav ? '-fill' : ''}`} style={{ color: 'var(--zest)', fontSize: '0.8rem' }} />
@@ -44,9 +49,7 @@ export default function ProductCard({ product }) {
         <p className="text-uppercase mb-1" style={{ fontSize: '0.65rem', letterSpacing: '0.08em', color: 'var(--sage)', fontWeight: 600 }}>
           {product.category}
         </p>
-        <Link to={`/product/${product.id}`} className="text-decoration-none">
-          <h6 className="mb-1 fw-semibold" style={{ color: 'var(--moss)', lineHeight: 1.3 }}>{product.name}</h6>
-        </Link>
+        <h6 className="mb-1 fw-semibold" style={{ color: 'var(--moss)', lineHeight: 1.3 }}>{product.name}</h6>
         <p className="small mb-2" style={{ color: 'var(--text-muted-color)', fontSize: '0.8rem' }}>{product.unit}</p>
         <div className="d-flex align-items-center gap-1 mb-auto">
           <StarRating rating={product.rating} size="sm" />
@@ -59,12 +62,17 @@ export default function ProductCard({ product }) {
               <button
                 className="btn btn-sm fw-medium text-white"
                 style={{ backgroundColor: 'var(--zest)', borderColor: 'var(--zest)', borderRadius: 8 }}
-                onClick={() => addToCart(product)}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); addToCart(product); }}
               >
                 <i className="bi bi-plus-lg me-1" />Add
               </button>
             ) : (
-              <Link to="/signin" className="btn btn-sm fw-medium text-white" style={{ backgroundColor: 'var(--zest)', borderColor: 'var(--zest)', borderRadius: 8 }}>
+              <Link
+                to="/signin"
+                className="btn btn-sm fw-medium text-white"
+                style={{ backgroundColor: 'var(--zest)', borderColor: 'var(--zest)', borderRadius: 8 }}
+                onClick={(e) => e.stopPropagation()}
+              >
                 Sign In
               </Link>
             )
@@ -73,6 +81,6 @@ export default function ProductCard({ product }) {
           )}
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
