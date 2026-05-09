@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../lib/AppContext';
+import { MOCK_PRODUCTS } from '../../lib/mockData';
 import ProductCard from '../../components/fn/ProductCard';
 import StarRating from '../../components/fn/StarRating';
 
@@ -9,7 +10,7 @@ export default function ProductDetail() {
   const { id } = useParams();
   const { products, addToCart, addReview, getProductReviews, currentUser, toggleFavourite, favourites, cart } = useApp();
   const navigate = useNavigate();
-  const product = products.find(p => String(p.id) === String(id));
+  const product = products.find(p => String(p.id) === String(id)) || (products.length === 0 ? MOCK_PRODUCTS.find(p => String(p.id) === String(id)) : undefined);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [review, setReview] = useState({ rating: 5, comment: '' });

@@ -19,6 +19,9 @@ export function AppProvider({ children }) {
   const [reviews, setReviews] = useState(MOCK_REVIEWS);
   const [users, setUsers] = useState([]);
 
+  const isValidObjectIdString = (value) => typeof value === 'string' && /^[a-fA-F0-9]{24}$/.test(value);
+  const normalizeProductId = (product) => String(product?._id ?? product?.id ?? product?.productId ?? '');
+
   // ── Fetch products from backend (MongoDB Atlas) ─────────────────────────────
   useEffect(() => {
     const fetchProducts = async () => {
@@ -101,11 +104,16 @@ export function AppProvider({ children }) {
   // Adds product to cart or updates the quantity if it already exists. Default qty is 1.
   // Compare ids as strings so API _id / id always match the same line item.
   const addToCart = (product, qty = 1) => {
+    const id = normalizeProductId(product);
+    if (!isValidObjectIdString(id)) {
+      console.warn('Cannot add product to cart with invalid id:', product);
+      return;
+    }
     const add = Math.max(1, Math.floor(Number(qty)) || 1);
     setCart(prev => {
-      const exists = prev.find(i => String(i.id) === String(product.id));
-      if (exists) return prev.map(i => String(i.id) === String(product.id) ? { ...i, qty: i.qty + add } : i);
-      return [...prev, { ...product, qty: add }];
+      const exists = prev.find(i => String(i.id) === id);
+      if (exists) return prev.map(i => String(i.id) === id ? { ...i, qty: i.qty + add } : i);
+      return [...prev, { ...product, id, qty: add }];
     });
   };
   // Updates cart item
@@ -130,13 +138,16 @@ export function AppProvider({ children }) {
   // ── Orders ────────────────────────────────────────────────────────────────
   const placeOrder = async (orderData) => {
     if (!currentUser?.id) throw new Error('User not authenticated');
-    // Backend requires integer quantities and valid Mongo ObjectId strings.
+    const items = cart.map((i) => ({
+      productId: normalizeProductId(i),
+      quantity: Math.max(1, Math.floor(Number(i.qty)) || 1),
+    }));
+    if (!items.every((line) => isValidObjectIdString(line.productId))) {
+      throw new Error('Your cart contains products that cannot be ordered yet. Please refresh the page and try again.');
+    }
     const payload = {
       userId: String(currentUser.id),
-      products: cart.map((i) => ({
-        productId: String(i.id),
-        quantity: Math.max(1, Math.floor(Number(i.qty)) || 1),
-      })),
+      products: items,
       deliveryDate: orderData.deliveryDate,
       address: orderData.address,
       paymentMethod: orderData.paymentMethod,

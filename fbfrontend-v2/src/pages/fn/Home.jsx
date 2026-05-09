@@ -7,11 +7,12 @@ import { LOGO_URL } from '../../context/AuthContext';
 import ProductCard from '../../components/fn/ProductCard';
 
 export default function Home() {
-  const { addToCart, currentUser } = useApp();
+  const { products } = useApp();
   const navigate = useNavigate();
-  const featured = MOCK_PRODUCTS.filter(p => p.featured);
-  const fruits = MOCK_PRODUCTS.filter(p => p.category === 'fruits').slice(0, 4);
-  const veggies = MOCK_PRODUCTS.filter(p => p.category === 'vegetables').slice(0, 4);
+  const productList = products.length > 0 ? products : MOCK_PRODUCTS;
+  const featured = productList.filter(p => p.featured);
+  const fruits = productList.filter(p => p.category === 'fruits').slice(0, 4);
+  const veggies = productList.filter(p => p.category === 'vegetables').slice(0, 4);
 
   return (
     <div style={{ backgroundColor: 'var(--paper)' }}>
